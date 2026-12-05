@@ -458,6 +458,12 @@ class Tray:
             bgra = np.concatenate([(farbe / np.maximum(deckung, 1e-6))[..., ::-1], deckung * 255], axis=2)
             self.icons[z] = user32.CreateIcon(None, n, n, 1, 32, bytes((n + 15) // 16 * 2 * n),
                                               bgra.round().astype("uint8").tobytes())
+        # Im Ruhezustand das Logo zeigen; Aufnahme, Rechnen und Fehler behalten ihre Farbpunkte
+        user32.LoadImageW.restype = wt.HANDLE
+        user32.LoadImageW.argtypes = [wt.HINSTANCE, wt.LPCWSTR, wt.UINT, ctypes.c_int, ctypes.c_int, wt.UINT]
+        logo = user32.LoadImageW(None, str(ORDNER / "logo.ico"), 1, n, n, 0x10)
+        if logo:
+            self.icons["bereit"] = logo
         taskleiste_neu = user32.RegisterWindowMessageW("TaskbarCreated")
 
         def proc(hwnd, msg, wp, lp):
